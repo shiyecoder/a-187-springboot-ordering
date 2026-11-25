@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 订单Mapper XML：定义orders表的所有SQL操作，包含全局和按商家维度的统计 -->
+<mapper namespace="com.ordering.mapper.OrdersMapper">
+
+    <!-- 订单结果映射：关联sys_user和merchant获取用户名和商家名称 -->
+    <resultMap id="BaseResultMap" type="com.ordering.entity.Orders">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="user_id" property="userId"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="address_id" property="addressId"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="delivery_fee" property="deliveryFee"/>
+        <result column="pay_amount" property="payAmount"/>
+        <result column="status" property="status"/>
+        <result column="reviewed" property="reviewed"/>
+        <result column="refunded" property="refunded"/>
+        <result column="urge_count" property="urgeCount"/>
+        <result column="last_urge_time" property="lastUrgeTime"/>
+        <result column="pay_time" property="payTime"/>
+        <result column="delivery_time" property="deliveryTime"/>
+        <result column="complete_time" property="completeTime"/>
+        <result column="cancel_time" property="cancelTime"/>
+        <result column="cancel_reason" property="cancelReason"/>
+        <result column="remark" property="remark"/>
+        <result column="contact_name" property="contactName"/>
+        <result column="contact_phone" property="contactPhone"/>
+        <result column="delivery_address" property="deliveryAddress"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <!-- 非数据库字段：通过LEFT JOIN获取 -->
+        <result column="username" property="username"/>
+        <result column="merchant_name" property="merchantName"/>
+    </resultMap>
+
+    <!-- 基础列列表 -->
+    <sql id="Base_Column_List">
+        o.id, o.order_no, o.user_id, o.merchant_id, o.address_id, o.total_amount,
+        o.delivery_fee, o.pay_amount, o.status, o.reviewed, o.refunded,
+        o.urge_count, o.last_urge_time,
+        o.pay_time, o.delivery_time, o.complete_time, o.cancel_time, o.cancel_reason,
+        o.remark, o.contact_name, o.contact_phone, o.delivery_address,
+        o.create_time, o.update_time
+    </sql>
+
+    <!-- 根据ID查询订单：关联用户表和商家表 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username AS username,
+               m.store_name AS merchant_name
+        FROM orders o
+        LEFT JOIN sys_user u ON o.user_id = u.id
+        LEFT JOIN merchant m ON o.merchant_id = m.id
+        WHERE o.id = #{id}
+    </select>
+
+    <!-- 根据订单编号查询 -->
+    <select id="findByOrderNo" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username AS username,
+               m.store_name AS merchant_name
+        FROM orders o
+        LEFT JOIN sys_user u ON o.user_id = u.id
+        LEFT JOIN merchant m ON o.merchant_id = m.id
+        WHERE o.order_no = #{orderNo}
+    </select>
+
+    <!-- 条件查询订单列表 -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username AS username,
+               m.store_name AS merchant_name
+        FROM orders o
+        LEFT JOIN sys_user u ON o.user_id = u.id
+        LEFT JOIN merchant m ON o.merchant_id = m.id
+        <where>
+            <if test="orderNo != null and orderNo != ''">
+                AND o.order_no LIKE CONCAT('%', #{orderNo}, '%')
+            </if>
+            <if test="userId != null">
+                AND o.user_id = #{userId}
+            </if>
+            <if test="merchantId != null">
+                AND o.merchant_id = #{merchantId}
+            </if>
+            <if test="status != null">
+                AND o.status = #{status}
+            </if>
+        </where>
+        ORDER BY o.create_time DESC
+    </select>
+
+    <!-- 新增订单 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO orders (order_no, user_id, merchant_id, address_id, total_amount,
+                            delivery_fee, pay_amount, status, remark, contact_name,
+                            contact_phone, delivery_address, create_time, update_time)
+        VALUES (#{orderNo}, #{userId}, #{merchantId}, #{addressId}, #{totalAmount},
+                #{deliveryFee}, #{payAmount}, #{status}, #{remark}, #{contactName},
+                #{contactPhone}, #{deliveryAddress}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新订单信息 -->
+    <update id="update">
+        UPDATE orders
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="reviewed != null">reviewed = #{reviewed},</if>
+            <if test="refunded != null">refunded = #{refunded},</if>
+            <if test="urgeCount != null">urge_count = #{urgeCount},</if>
+            <if test="lastUrgeTime != null">last_urge_time = #{lastUrgeTime},</if>
+            <if test="payTime != null">pay_time = #{payTime},</if>
+            <if test="deliveryTime != null">delivery_time = #{deliveryTime},</if>
+            <if test="completeTime != null">complete_time = #{completeTime},</if>
+            <if test="cancelTime != null">cancel_time = #{cancelTime},</if>
+            <if test="cancelReason != null">cancel_reason = #{cancelReason},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="contactName != null">contact_name = #{contactName},</if>
+            <if test="contactPhone != null">contact_phone = #{contactPhone},</if>
+            <if test="deliveryAddress != null">delivery_address = #{deliveryAddress},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- ==================== 全局统计 ==================== -->
+
+    <!-- 统计订单总数 -->
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM orders
+    </select>
+
+    <!-- 按状态统计订单数 -->
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM orders WHERE status = #{status}
+    </select>
+
+    <!-- 统计今日订单数 -->
+    <select id="countToday" resultType="int">
+        SELECT COUNT(*) FROM orders WHERE DATE(create_time) = CURDATE()
+    </select>
+
+    <!-- 统计订单总金额 -->
+    <select id="sumTotalAmount" resultType="java.lang.Double">
+        SELECT IFNULL(SUM(pay_amount), 0) FROM orders
+    </select>
+
+    <!-- 统计近N天每天的订单数 -->
+    <select id="countRecentDays" resultType="java.util.Map">
+        SELECT DATE(create_time) AS date, COUNT(*) AS count
+        FROM orders
+        WHERE create_time >= DATE_SUB(NOW(), INTERVAL #{days} DAY)
+        GROUP BY DATE(create_time)
+        ORDER BY date
+    </select>
+
+    <!-- 按状态分组统计订单数量 -->
+    <select id="countByStatusGroup" resultType="java.util.Map">
+        SELECT status, COUNT(*) AS count
+        FROM orders
+        GROUP BY status
+    </select>
+
+    <!-- 统计近N天每天的订单金额 -->
+    <select id="sumRecentDays" resultType="java.util.Map">
+        SELECT DATE(create_time) AS date, IFNULL(SUM(pay_amount), 0) AS amount
+        FROM orders
+        WHERE create_time >= DATE_SUB(NOW(), INTERVAL #{days} DAY)
+        GROUP BY DATE(create_time)
+        ORDER BY date
+    </select>
+
+    <!-- ==================== 按商家维度统计 ==================== -->
+
+    <!-- 获取指定商家的综合统计数据 -->
+    <select id="getMerchantStats" resultType="java.util.Map">
+        SELECT
+            (SELECT COUNT(*) FROM orders WHERE merchant_id = #{merchantId} AND DATE(create_time) = CURDATE()) as todayOrderCount,
+            (SELECT COALESCE(SUM(pay_amount), 0) FROM orders WHERE merchant_id = #{merchantId} AND DATE(create_time) = CURDATE() AND status &gt;= 1) as todayAmount,
+            (SELECT COUNT(*) FROM orders WHERE merchant_id = #{merchantId} AND MONTH(create_time) = MONTH(NOW()) AND YEAR(create_time) = YEAR(NOW())) as monthOrderCount,
+            (SELECT COALESCE(SUM(pay_amount), 0) FROM orders WHERE merchant_id = #{merchantId} AND MONTH(create_time) = MONTH(NOW()) AND YEAR(create_time) = YEAR(NOW()) AND status &gt;= 1) as monthAmount,
+            (SELECT COUNT(*) FROM orders WHERE merchant_id = #{merchantId} AND status = 1) as pendingOrders
+    </select>
+
+    <!-- 统计指定商家的订单总数 -->
+    <select id="countByMerchantId" resultType="int">
+        SELECT COUNT(*) FROM orders WHERE merchant_id = #{merchantId}
+    </select>
+
+    <!-- 统计指定商家的订单总金额 -->
+    <select id="sumByMerchantId" resultType="java.lang.Double">
+        SELECT IFNULL(SUM(pay_amount), 0) FROM orders WHERE merchant_id = #{merchantId}
+    </select>
+
+    <!-- 统计指定商家今日订单数 -->
+    <select id="countTodayByMerchantId" resultType="int">
+        SELECT COUNT(*) FROM orders
+        WHERE merchant_id = #{merchantId} AND DATE(create_time) = CURDATE()
+    </select>
+
+    <!-- 统计指定商家今日订单金额 -->
+    <select id="sumTodayByMerchantId" resultType="java.lang.Double">
+        SELECT IFNULL(SUM(pay_amount), 0) FROM orders
+        WHERE merchant_id = #{merchantId} AND DATE(create_time) = CURDATE()
+    </select>
+
+    <!-- 统计指定商家近N天每天的订单数 -->
+    <select id="countRecentDaysByMerchantId" resultType="java.util.Map">
+        SELECT DATE(create_time) AS date, COUNT(*) AS count
+        FROM orders
+        WHERE merchant_id = #{merchantId}
+          AND create_time >= DATE_SUB(NOW(), INTERVAL #{days} DAY)
+        GROUP BY DATE(create_time)
+        ORDER BY date
+    </select>
+
+    <!-- 统计指定商家近N天每天的营业额 -->
+    <select id="sumRecentDaysByMerchantId" resultType="java.util.Map">
+        SELECT DATE(create_time) AS date, IFNULL(SUM(total_amount), 0) AS amount
+        FROM orders
+        WHERE merchant_id = #{merchantId}
+          AND create_time >= DATE_SUB(NOW(), INTERVAL #{days} DAY)
+          AND status IN (2, 3, 4)
+        GROUP BY DATE(create_time)
+        ORDER BY date
+    </select>
+
+</mapper>

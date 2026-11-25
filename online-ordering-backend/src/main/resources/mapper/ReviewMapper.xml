@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 评价Mapper XML：定义review表的所有SQL操作 -->
+<mapper namespace="com.ordering.mapper.ReviewMapper">
+
+    <!-- 评价结果映射：关联sys_user和merchant获取用户名、商家名称、用户头像 -->
+    <resultMap id="BaseResultMap" type="com.ordering.entity.Review">
+        <id column="id" property="id"/>
+        <result column="order_id" property="orderId"/>
+        <result column="user_id" property="userId"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="rating" property="rating"/>
+        <result column="content" property="content"/>
+        <result column="images" property="images"/>
+        <result column="reply" property="reply"/>
+        <result column="reply_time" property="replyTime"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <!-- 非数据库字段：通过LEFT JOIN获取 -->
+        <result column="username" property="username"/>
+        <result column="merchant_name" property="merchantName"/>
+        <result column="user_avatar" property="userAvatar"/>
+    </resultMap>
+
+    <!-- 基础列列表 -->
+    <sql id="Base_Column_List">
+        r.id, r.order_id, r.user_id, r.merchant_id, r.rating, r.content, r.images,
+        r.reply, r.reply_time, r.status, r.create_time, r.update_time
+    </sql>
+
+    <!-- 根据ID查询评价：关联用户表和商家表 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username AS username,
+               u.avatar AS user_avatar,
+               m.store_name AS merchant_name
+        FROM review r
+        LEFT JOIN sys_user u ON r.user_id = u.id
+        LEFT JOIN merchant m ON r.merchant_id = m.id
+        WHERE r.id = #{id}
+    </select>
+
+    <!-- 条件查询评价列表 -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username AS username,
+               u.avatar AS user_avatar,
+               m.store_name AS merchant_name
+        FROM review r
+        LEFT JOIN sys_user u ON r.user_id = u.id
+        LEFT JOIN merchant m ON r.merchant_id = m.id
+        <where>
+            <if test="userId != null">
+                AND r.user_id = #{userId}
+            </if>
+            <if test="merchantId != null">
+                AND r.merchant_id = #{merchantId}
+            </if>
+            <if test="rating != null">
+                AND r.rating = #{rating}
+            </if>
+        </where>
+        ORDER BY r.create_time DESC
+    </select>
+
+    <!-- 根据订单ID查询评价：用于判断订单是否已评价 -->
+    <select id="findByOrderId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username AS username,
+               u.avatar AS user_avatar,
+               m.store_name AS merchant_name
+        FROM review r
+        LEFT JOIN sys_user u ON r.user_id = u.id
+        LEFT JOIN merchant m ON r.merchant_id = m.id
+        WHERE r.order_id = #{orderId}
+    </select>
+
+    <!-- 新增评价 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO review (order_id, user_id, merchant_id, rating, content, images,
+                            status, create_time, update_time)
+        VALUES (#{orderId}, #{userId}, #{merchantId}, #{rating}, #{content}, #{images},
+                #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新评价信息（含商家回复） -->
+    <update id="update">
+        UPDATE review
+        <set>
+            <if test="rating != null">rating = #{rating},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="images != null">images = #{images},</if>
+            <if test="reply != null">reply = #{reply},</if>
+            <if test="replyTime != null">reply_time = #{replyTime},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除评价 -->
+    <delete id="deleteById">
+        DELETE FROM review WHERE id = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 收藏Mapper XML：定义favorite表的所有SQL操作 -->
+<mapper namespace="com.ordering.mapper.FavoriteMapper">
+
+    <!-- 收藏结果映射：关联merchant获取商家名称、Logo、评分 -->
+    <resultMap id="BaseResultMap" type="com.ordering.entity.Favorite">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="create_time" property="createTime"/>
+        <!-- 非数据库字段：通过LEFT JOIN merchant获取 -->
+        <result column="merchant_name" property="merchantName"/>
+        <result column="store_logo" property="storeLogo"/>
+        <result column="rating" property="rating"/>
+    </resultMap>
+
+    <!-- 根据用户ID查询收藏列表：关联商家表获取展示信息 -->
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT f.id, f.user_id, f.merchant_id, f.create_time,
+               m.store_name AS merchant_name, m.store_logo AS store_logo, m.rating AS rating
+        FROM favorite f
+        LEFT JOIN merchant m ON f.merchant_id = m.id
+        WHERE f.user_id = #{userId}
+        ORDER BY f.create_time DESC
+    </select>
+
+    <!-- 根据用户ID和商家ID查询：判断是否已收藏 -->
+    <select id="findByUserIdAndMerchantId" resultMap="BaseResultMap">
+        SELECT f.id, f.user_id, f.merchant_id, f.create_time,
+               m.store_name AS merchant_name, m.store_logo AS store_logo, m.rating AS rating
+        FROM favorite f
+        LEFT JOIN merchant m ON f.merchant_id = m.id
+        WHERE f.user_id = #{userId} AND f.merchant_id = #{merchantId}
+    </select>
+
+    <!-- 新增收藏记录 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO favorite (user_id, merchant_id, create_time)
+        VALUES (#{userId}, #{merchantId}, NOW())
+    </insert>
+
+    <!-- 根据ID删除收藏 -->
+    <delete id="deleteById">
+        DELETE FROM favorite WHERE id = #{id}
+    </delete>
+
+    <!-- 根据用户ID和商家ID删除收藏：取消收藏操作 -->
+    <delete id="deleteByUserIdAndMerchantId">
+        DELETE FROM favorite WHERE user_id = #{userId} AND merchant_id = #{merchantId}
+    </delete>
+
+</mapper>

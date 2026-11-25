@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 用户角色关联Mapper XML：定义sys_user_role表的所有SQL操作 -->
+<mapper namespace="com.ordering.mapper.SysUserRoleMapper">
+
+    <!-- 新增用户角色关联记录 -->
+    <insert id="insert">
+        INSERT INTO sys_user_role (user_id, role_id)
+        VALUES (#{userId}, #{roleId})
+    </insert>
+
+    <!-- 根据用户ID删除所有角色关联：重新分配角色前先清除旧关联 -->
+    <delete id="deleteByUserId">
+        DELETE FROM sys_user_role WHERE user_id = #{userId}
+    </delete>
+
+    <!-- 根据用户ID查询所有关联的角色ID -->
+    <select id="findRoleIdsByUserId" resultType="java.lang.Long">
+        SELECT role_id FROM sys_user_role WHERE user_id = #{userId}
+    </select>
+
+</mapper>

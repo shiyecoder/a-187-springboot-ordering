@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 收货地址Mapper XML：定义address表的所有SQL操作 -->
+<mapper namespace="com.ordering.mapper.AddressMapper">
+
+    <!-- 地址结果映射 -->
+    <resultMap id="BaseResultMap" type="com.ordering.entity.Address">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="contact_name" property="contactName"/>
+        <result column="contact_phone" property="contactPhone"/>
+        <result column="address" property="address"/>
+        <result column="detail_address" property="detailAddress"/>
+        <result column="is_default" property="isDefault"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 根据ID查询地址 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT id, user_id, contact_name, contact_phone, address, detail_address,
+               is_default, create_time, update_time
+        FROM address
+        WHERE id = #{id}
+    </select>
+
+    <!-- 根据用户ID查询所有地址：默认地址排在前面 -->
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT id, user_id, contact_name, contact_phone, address, detail_address,
+               is_default, create_time, update_time
+        FROM address
+        WHERE user_id = #{userId}
+        ORDER BY is_default DESC, create_time DESC
+    </select>
+
+    <!-- 查询用户的默认地址 -->
+    <select id="findDefaultByUserId" resultMap="BaseResultMap">
+        SELECT id, user_id, contact_name, contact_phone, address, detail_address,
+               is_default, create_time, update_time
+        FROM address
+        WHERE user_id = #{userId} AND is_default = 1
+        LIMIT 1
+    </select>
+
+    <!-- 新增地址 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO address (user_id, contact_name, contact_phone, address, detail_address,
+                             is_default, create_time, update_time)
+        VALUES (#{userId}, #{contactName}, #{contactPhone}, #{address}, #{detailAddress},
+                #{isDefault}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新地址信息 -->
+    <update id="update">
+        UPDATE address
+        <set>
+            <if test="contactName != null and contactName != ''">contact_name = #{contactName},</if>
+            <if test="contactPhone != null and contactPhone != ''">contact_phone = #{contactPhone},</if>
+            <if test="address != null and address != ''">address = #{address},</if>
+            <if test="detailAddress != null">detail_address = #{detailAddress},</if>
+            <if test="isDefault != null">is_default = #{isDefault},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除地址 -->
+    <delete id="deleteById">
+        DELETE FROM address WHERE id = #{id}
+    </delete>
+
+    <!-- 重置用户所有地址为非默认：设置新默认地址前先调用此方法 -->
+    <update id="resetDefault">
+        UPDATE address SET is_default = 0, update_time = NOW()
+        WHERE user_id = #{userId}
+    </update>
+
+</mapper>

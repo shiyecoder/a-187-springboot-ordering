@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 系统用户Mapper XML：定义sys_user表的所有SQL操作 -->
+<mapper namespace="com.ordering.mapper.SysUserMapper">
+
+    <!-- 用户结果映射：将数据库下划线命名映射为Java驼峰命名，并关联角色信息 -->
+    <resultMap id="BaseResultMap" type="com.ordering.entity.SysUser">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="nickname" property="nickname"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="avatar" property="avatar"/>
+        <result column="gender" property="gender"/>
+        <result column="status" property="status"/>
+        <result column="user_type" property="userType"/>
+        <result column="balance" property="balance"/>
+        <result column="pay_password" property="payPassword"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <!-- 非数据库字段：通过LEFT JOIN sys_user_role和sys_role获取 -->
+        <result column="role_name" property="roleName"/>
+        <result column="role_id" property="roleId"/>
+    </resultMap>
+
+    <!-- 基础列列表 -->
+    <sql id="Base_Column_List">
+        u.id, u.username, u.password, u.nickname, u.phone, u.email, u.avatar,
+        u.gender, u.status, u.user_type, u.balance, u.pay_password,
+        u.create_time, u.update_time
+    </sql>
+
+    <!-- 根据用户名查询：登录时使用，关联角色表获取角色信息 -->
+    <select id="findByUsername" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               r.id AS role_id, r.role_name AS role_name
+        FROM sys_user u
+        LEFT JOIN sys_user_role ur ON u.id = ur.user_id
+        LEFT JOIN sys_role r ON ur.role_id = r.id
+        WHERE u.username = #{username}
+    </select>
+
+    <!-- 根据ID查询：关联角色表获取角色信息 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               r.id AS role_id, r.role_name AS role_name
+        FROM sys_user u
+        LEFT JOIN sys_user_role ur ON u.id = ur.user_id
+        LEFT JOIN sys_role r ON ur.role_id = r.id
+        WHERE u.id = #{id}
+    </select>
+
+    <!-- 条件查询用户列表：支持多条件动态组合筛选 -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               r.id AS role_id, r.role_name AS role_name
+        FROM sys_user u
+        LEFT JOIN sys_user_role ur ON u.id = ur.user_id
+        LEFT JOIN sys_role r ON ur.role_id = r.id
+        <where>
+            <if test="username != null and username != ''">
+                AND u.username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND u.phone LIKE CONCAT('%', #{phone}, '%')
+            </if>
+            <if test="status != null">
+                AND u.status = #{status}
+            </if>
+            <if test="userType != null">
+                AND u.user_type = #{userType}
+            </if>
+        </where>
+        ORDER BY u.create_time DESC
+    </select>
+
+    <!-- 新增用户 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (username, password, nickname, phone, email, avatar,
+                              gender, status, user_type, balance, pay_password,
+                              create_time, update_time)
+        VALUES (#{username}, #{password}, #{nickname}, #{phone}, #{email}, #{avatar},
+                #{gender}, #{status}, #{userType},
+                IFNULL(#{balance}, 0.00), #{payPassword},
+                NOW(), NOW())
+    </insert>
+
+    <!-- 更新用户：仅更新非null字段，避免覆盖已有数据 -->
+    <update id="update">
+        UPDATE sys_user
+        <set>
+            <if test="username != null and username != ''">username = #{username},</if>
+            <if test="password != null and password != ''">password = #{password},</if>
+            <if test="nickname != null and nickname != ''">nickname = #{nickname},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="userType != null">user_type = #{userType},</if>
+            <if test="balance != null">balance = #{balance},</if>
+            <if test="payPassword != null">pay_password = #{payPassword},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除用户 -->
+    <delete id="deleteById">
+        DELETE FROM sys_user WHERE id = #{id}
+    </delete>
+
+    <!-- 统计用户总数 -->
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM sys_user
+    </select>
+
+    <!-- 按用户类型统计数量 -->
+    <select id="countByUserType" resultType="int">
+        SELECT COUNT(*) FROM sys_user WHERE user_type = #{userType}
+    </select>
+
+    <!-- 统计近N天每天新增用户数：用于折线图/柱状图展示 -->
+    <select id="countRecentDays" resultType="java.util.Map">
+        SELECT DATE(create_time) AS date, COUNT(*) AS count
+        FROM sys_user
+        WHERE create_time >= DATE_SUB(NOW(), INTERVAL #{days} DAY)
+        GROUP BY DATE(create_time)
+        ORDER BY date
+    </select>
+
+</mapper>

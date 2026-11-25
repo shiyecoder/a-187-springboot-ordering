@@ -1,0 +1,215 @@
+/* =====================================================
+   用户端 多巴胺主题
+   作用域：仅在 .user-theme 容器（UserLayout）内生效，
+   不污染商家端 / 管理端
+   主色：糖果粉 #ff4d8d、薄荷绿 #00d9a3、柠檬黄 #ffd93d、
+        天空蓝 #4dabff、桃红 #ff6b9d
+   规避：紫色（#8a2be2 等）、橙色（#ff8c00 等）
+===================================================== */
+
+/* ---------- CSS 变量 ---------- */
+.user-theme {
+  --dopa-pink: #ff4d8d;
+  --dopa-pink-soft: #ffe4ee;
+  --dopa-mint: #00d9a3;
+  --dopa-mint-soft: #d4faec;
+  --dopa-yellow: #ffd93d;
+  --dopa-yellow-soft: #fff8d6;
+  --dopa-blue: #4dabff;
+  --dopa-blue-soft: #dcefff;
+  --dopa-rose: #ff6b9d;
+  --dopa-coral: #ff5a7a;
+  --dopa-cream: #fff7f3;
+  --dopa-text: #2c1f3d;
+  --dopa-text-soft: #6b5d7c;
+  --dopa-shadow: 0 8px 28px rgba(255, 77, 141, 0.18);
+  --dopa-shadow-strong: 0 14px 36px rgba(255, 77, 141, 0.28);
+  --dopa-radius: 18px;
+  --dopa-radius-lg: 24px;
+}
+
+/* ---------- 全局背景 ---------- */
+.user-theme {
+  font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  background:
+    radial-gradient(circle at 10% 10%, #ffe4ee 0, transparent 35%),
+    radial-gradient(circle at 90% 20%, #d4faec 0, transparent 35%),
+    radial-gradient(circle at 50% 100%, #fff8d6 0, transparent 35%),
+    linear-gradient(135deg, #fffafd 0%, #fff5fa 50%, #f0fff8 100%);
+  background-attachment: fixed;
+  color: var(--dopa-text);
+}
+
+/* ---------- 通用卡片 ---------- */
+.user-theme .dopa-card {
+  background: #ffffff;
+  border-radius: var(--dopa-radius);
+  padding: 20px;
+  box-shadow: var(--dopa-shadow);
+  border: 2px solid #fff;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.user-theme .dopa-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--dopa-shadow-strong);
+}
+
+/* ---------- 区块标题 ---------- */
+.user-theme .dopa-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--dopa-text);
+  margin: 0 0 18px;
+}
+.user-theme .dopa-section-title::before {
+  content: "";
+  width: 8px;
+  height: 24px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--dopa-pink), var(--dopa-rose));
+}
+
+/* ---------- 标签 / 徽章 ---------- */
+.user-theme .dopa-tag {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--dopa-pink-soft);
+  color: var(--dopa-pink);
+}
+.user-theme .dopa-tag.mint  { background: var(--dopa-mint-soft);  color: var(--dopa-mint); }
+.user-theme .dopa-tag.blue  { background: var(--dopa-blue-soft);  color: var(--dopa-blue); }
+.user-theme .dopa-tag.yellow{ background: var(--dopa-yellow-soft);color: #d4a300; }
+
+/* ---------- 主按钮覆盖（element-plus） ---------- */
+.user-theme .el-button--primary {
+  background: linear-gradient(135deg, var(--dopa-pink) 0%, var(--dopa-rose) 100%) !important;
+  border-color: var(--dopa-pink) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 6px 16px rgba(255, 77, 141, .35);
+  letter-spacing: .5px;
+  transition: transform .15s ease, box-shadow .25s ease;
+}
+.user-theme .el-button--primary:hover,
+.user-theme .el-button--primary:focus {
+  background: linear-gradient(135deg, var(--dopa-rose), var(--dopa-pink)) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(255, 77, 141, .45);
+}
+.user-theme .el-button--success {
+  background: linear-gradient(135deg, var(--dopa-mint), #00b88a) !important;
+  border-color: var(--dopa-mint) !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 6px 16px rgba(0,217,163,.35);
+}
+.user-theme .el-button--info {
+  background: linear-gradient(135deg, var(--dopa-blue), #2c8fe6) !important;
+  border-color: var(--dopa-blue) !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+}
+.user-theme .el-button--warning {
+  background: linear-gradient(135deg, var(--dopa-yellow), #f5c518) !important;
+  border-color: var(--dopa-yellow) !important;
+  color: #5a3d00 !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+}
+.user-theme .el-button--danger {
+  background: linear-gradient(135deg, var(--dopa-coral), #e63956) !important;
+  border-color: var(--dopa-coral) !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+}
+.user-theme .el-button.is-plain,
+.user-theme .el-button:not(.el-button--primary):not(.el-button--success):not(.el-button--info):not(.el-button--warning):not(.el-button--danger) {
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+/* ---------- 输入框 / 表单 ---------- */
+.user-theme .el-input__wrapper {
+  border-radius: 12px !important;
+  box-shadow: 0 0 0 1px #ffd1e1 inset !important;
+  background: #fff;
+}
+.user-theme .el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 2px var(--dopa-pink) inset !important;
+}
+.user-theme .el-textarea__inner {
+  border-radius: 12px;
+  border-color: #ffd1e1;
+}
+.user-theme .el-textarea__inner:focus {
+  border-color: var(--dopa-pink);
+}
+
+/* ---------- 选项卡 ---------- */
+.user-theme .el-tabs__item.is-active { color: var(--dopa-pink) !important; }
+.user-theme .el-tabs__active-bar { background-color: var(--dopa-pink) !important; height: 3px !important; border-radius: 3px; }
+.user-theme .el-tabs__item:hover { color: var(--dopa-rose) !important; }
+
+/* ---------- 链接 ---------- */
+.user-theme a, .user-theme .el-link { color: var(--dopa-pink); }
+.user-theme .el-link.is-underline:hover:after { border-color: var(--dopa-pink); }
+
+/* ---------- 评分（Rate）---------- */
+.user-theme .el-rate__icon.hover,
+.user-theme .el-rate__icon { transition: transform .2s ease; }
+
+/* ---------- 分页 ---------- */
+.user-theme .el-pagination.is-background .el-pager li.is-active {
+  background-color: var(--dopa-pink) !important;
+  color: #fff !important;
+}
+.user-theme .el-pagination.is-background .el-pager li:hover {
+  color: var(--dopa-pink) !important;
+}
+
+/* ---------- Dialog ---------- */
+.user-theme-dialog {
+  border-radius: 22px !important;
+  overflow: hidden;
+}
+.user-theme-dialog .el-dialog__header {
+  background: linear-gradient(135deg, #ff4d8d, #ff6b9d);
+  padding: 16px 20px;
+}
+.user-theme-dialog .el-dialog__title { color: #fff; font-weight: 800; }
+.user-theme-dialog .el-dialog__headerbtn .el-dialog__close { color: #fff; }
+
+/* ---------- 进度条 / 加载色 ---------- */
+.user-theme .el-loading-spinner .path { stroke: var(--dopa-pink) !important; }
+
+/* ---------- 评价按钮 修复 ---------- */
+.user-theme .review-btn {
+  background: linear-gradient(135deg, #ffd93d, #ffae00) !important;
+  color: #5a3d00 !important;
+  border: none !important;
+  font-weight: 800 !important;
+  border-radius: 999px !important;
+  padding: 8px 18px !important;
+}
+.user-theme .review-btn:hover {
+  background: linear-gradient(135deg, #ffae00, #ff7a00) !important;
+  color: #fff !important;
+}
+
+/* ---------- 滚动条 ---------- */
+.user-theme ::-webkit-scrollbar { width: 8px; height: 8px; }
+.user-theme ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--dopa-pink), var(--dopa-rose));
+  border-radius: 999px;
+}
+.user-theme ::-webkit-scrollbar-track { background: transparent; }

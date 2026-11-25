@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 投诉Mapper XML：定义complaint表的所有SQL操作 -->
+<mapper namespace="com.ordering.mapper.ComplaintMapper">
+
+    <!-- 投诉结果映射：关联sys_user、merchant和orders获取用户名、商家名称、订单编号 -->
+    <resultMap id="BaseResultMap" type="com.ordering.entity.Complaint">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="order_id" property="orderId"/>
+        <result column="type" property="type"/>
+        <result column="content" property="content"/>
+        <result column="images" property="images"/>
+        <result column="status" property="status"/>
+        <result column="reply" property="reply"/>
+        <result column="reply_time" property="replyTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <!-- 非数据库字段：通过LEFT JOIN获取 -->
+        <result column="username" property="username"/>
+        <result column="merchant_name" property="merchantName"/>
+        <result column="order_no" property="orderNo"/>
+    </resultMap>
+
+    <!-- 基础列列表 -->
+    <sql id="Base_Column_List">
+        c.id, c.user_id, c.merchant_id, c.order_id, c.type, c.content, c.images,
+        c.status, c.reply, c.reply_time, c.create_time, c.update_time
+    </sql>
+
+    <!-- 根据ID查询投诉：关联用户表、商家表和订单表 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username AS username,
+               m.store_name AS merchant_name,
+               o.order_no AS order_no
+        FROM complaint c
+        LEFT JOIN sys_user u ON c.user_id = u.id
+        LEFT JOIN merchant m ON c.merchant_id = m.id
+        LEFT JOIN orders o ON c.order_id = o.id
+        WHERE c.id = #{id}
+    </select>
+
+    <!-- 条件查询投诉列表 -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username AS username,
+               m.store_name AS merchant_name,
+               o.order_no AS order_no
+        FROM complaint c
+        LEFT JOIN sys_user u ON c.user_id = u.id
+        LEFT JOIN merchant m ON c.merchant_id = m.id
+        LEFT JOIN orders o ON c.order_id = o.id
+        <where>
+            <if test="userId != null">
+                AND c.user_id = #{userId}
+            </if>
+            <if test="merchantId != null">
+                AND c.merchant_id = #{merchantId}
+            </if>
+            <if test="type != null">
+                AND c.type = #{type}
+            </if>
+            <if test="status != null">
+                AND c.status = #{status}
+            </if>
+        </where>
+        ORDER BY c.create_time DESC
+    </select>
+
+    <!-- 新增投诉 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO complaint (user_id, merchant_id, order_id, type, content, images,
+                               status, create_time, update_time)
+        VALUES (#{userId}, #{merchantId}, #{orderId}, #{type}, #{content}, #{images},
+                #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新投诉信息（含回复处理结果） -->
+    <update id="update">
+        UPDATE complaint
+        <set>
+            <if test="type != null">type = #{type},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="images != null">images = #{images},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="reply != null">reply = #{reply},</if>
+            <if test="replyTime != null">reply_time = #{replyTime},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除投诉 -->
+    <delete id="deleteById">
+        DELETE FROM complaint WHERE id = #{id}
+    </delete>
+
+</mapper>

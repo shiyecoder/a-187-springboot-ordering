@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 角色菜单关联Mapper XML：定义sys_role_menu表的所有SQL操作 -->
+<mapper namespace="com.ordering.mapper.SysRoleMenuMapper">
+
+    <!-- 批量新增角色菜单关联：使用foreach遍历菜单ID列表 -->
+    <insert id="insertBatch">
+        INSERT INTO sys_role_menu (role_id, menu_id) VALUES
+        <foreach collection="menuIds" item="menuId" separator=",">
+            (#{roleId}, #{menuId})
+        </foreach>
+    </insert>
+
+    <!-- 根据角色ID删除所有菜单关联：重新分配权限前先清除旧关联 -->
+    <delete id="deleteByRoleId">
+        DELETE FROM sys_role_menu WHERE role_id = #{roleId}
+    </delete>
+
+    <!-- 根据角色ID查询所有关联的菜单ID -->
+    <select id="findMenuIdsByRoleId" resultType="java.lang.Long">
+        SELECT menu_id FROM sys_role_menu WHERE role_id = #{roleId}
+    </select>
+
+</mapper>

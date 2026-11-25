@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 订单明细Mapper XML：定义order_item表的所有SQL操作 -->
+<mapper namespace="com.ordering.mapper.OrderItemMapper">
+
+    <!-- 订单明细结果映射 -->
+    <resultMap id="BaseResultMap" type="com.ordering.entity.OrderItem">
+        <id column="id" property="id"/>
+        <result column="order_id" property="orderId"/>
+        <result column="dish_id" property="dishId"/>
+        <result column="dish_name" property="dishName"/>
+        <result column="dish_image" property="dishImage"/>
+        <result column="price" property="price"/>
+        <result column="quantity" property="quantity"/>
+        <result column="subtotal" property="subtotal"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 根据订单ID查询明细列表：按创建时间升序 -->
+    <select id="findByOrderId" resultMap="BaseResultMap">
+        SELECT id, order_id, dish_id, dish_name, dish_image, price, quantity, subtotal, create_time
+        FROM order_item
+        WHERE order_id = #{orderId}
+        ORDER BY create_time ASC
+    </select>
+
+    <!-- 批量新增订单明细：下单时一次性插入 -->
+    <insert id="insertBatch" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO order_item (order_id, dish_id, dish_name, dish_image, price, quantity, subtotal, create_time)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.orderId}, #{item.dishId}, #{item.dishName}, #{item.dishImage},
+             #{item.price}, #{item.quantity}, #{item.subtotal}, NOW())
+        </foreach>
+    </insert>
+
+    <!-- 新增单条订单明细 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO order_item (order_id, dish_id, dish_name, dish_image, price, quantity, subtotal, create_time)
+        VALUES (#{orderId}, #{dishId}, #{dishName}, #{dishImage}, #{price}, #{quantity}, #{subtotal}, NOW())
+    </insert>
+
+</mapper>

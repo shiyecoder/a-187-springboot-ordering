@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 购物车Mapper XML：定义cart表的所有SQL操作 -->
+<mapper namespace="com.ordering.mapper.CartMapper">
+
+    <!-- 购物车结果映射：关联dish和merchant获取菜品和商家信息 -->
+    <resultMap id="BaseResultMap" type="com.ordering.entity.Cart">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="dish_id" property="dishId"/>
+        <result column="quantity" property="quantity"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <!-- 非数据库字段：通过LEFT JOIN dish和merchant获取 -->
+        <result column="dish_name" property="dishName"/>
+        <result column="dish_image" property="dishImage"/>
+        <result column="dish_price" property="dishPrice"/>
+        <result column="merchant_name" property="merchantName"/>
+    </resultMap>
+
+    <!-- 根据用户ID查询购物车列表：关联菜品表和商家表获取展示信息 -->
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT c.id, c.user_id, c.merchant_id, c.dish_id, c.quantity,
+               c.create_time, c.update_time,
+               d.dish_name AS dish_name, d.image AS dish_image, d.price AS dish_price,
+               m.store_name AS merchant_name
+        FROM cart c
+        LEFT JOIN dish d ON c.dish_id = d.id
+        LEFT JOIN merchant m ON c.merchant_id = m.id
+        WHERE c.user_id = #{userId}
+        ORDER BY c.create_time DESC
+    </select>
+
+    <!-- 根据用户ID和菜品ID查询：判断是否已存在该菜品的购物车记录 -->
+    <select id="findByUserIdAndDishId" resultMap="BaseResultMap">
+        SELECT c.id, c.user_id, c.merchant_id, c.dish_id, c.quantity,
+               c.create_time, c.update_time,
+               d.dish_name AS dish_name, d.image AS dish_image, d.price AS dish_price,
+               m.store_name AS merchant_name
+        FROM cart c
+        LEFT JOIN dish d ON c.dish_id = d.id
+        LEFT JOIN merchant m ON c.merchant_id = m.id
+        WHERE c.user_id = #{userId} AND c.dish_id = #{dishId}
+    </select>
+
+    <!-- 新增购物车记录 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO cart (user_id, merchant_id, dish_id, quantity, create_time, update_time)
+        VALUES (#{userId}, #{merchantId}, #{dishId}, #{quantity}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新购物车记录（修改数量） -->
+    <update id="update">
+        UPDATE cart
+        <set>
+            <if test="quantity != null">quantity = #{quantity},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除单条记录 -->
+    <delete id="deleteById">
+        DELETE FROM cart WHERE id = #{id}
+    </delete>
+
+    <!-- 清空用户的购物车 -->
+    <delete id="deleteByUserId">
+        DELETE FROM cart WHERE user_id = #{userId}
+    </delete>
+
+    <!-- 删除用户在指定商家下的所有购物车记录：下单后清除 -->
+    <delete id="deleteByUserIdAndMerchantId">
+        DELETE FROM cart WHERE user_id = #{userId} AND merchant_id = #{merchantId}
+    </delete>
+
+</mapper>

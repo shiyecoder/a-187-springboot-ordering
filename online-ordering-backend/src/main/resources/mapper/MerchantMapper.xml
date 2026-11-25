@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 商家Mapper XML：定义merchant表的所有SQL操作 -->
+<mapper namespace="com.ordering.mapper.MerchantMapper">
+
+    <!-- 商家结果映射：关联sys_user表获取用户名 -->
+    <resultMap id="BaseResultMap" type="com.ordering.entity.Merchant">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="store_name" property="storeName"/>
+        <result column="store_logo" property="storeLogo"/>
+        <result column="store_image" property="storeImage"/>
+        <result column="description" property="description"/>
+        <result column="address" property="address"/>
+        <result column="phone" property="phone"/>
+        <result column="business_hours" property="businessHours"/>
+        <result column="status" property="status"/>
+        <result column="rating" property="rating"/>
+        <result column="monthly_sales" property="monthlySales"/>
+        <result column="min_price" property="minPrice"/>
+        <result column="delivery_fee" property="deliveryFee"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <!-- 非数据库字段：通过LEFT JOIN sys_user获取 -->
+        <result column="username" property="username"/>
+    </resultMap>
+
+    <!-- 基础列列表 -->
+    <sql id="Base_Column_List">
+        m.id, m.user_id, m.store_name, m.store_logo, m.store_image, m.description,
+        m.address, m.phone, m.business_hours, m.status, m.rating, m.monthly_sales,
+        m.min_price, m.delivery_fee, m.create_time, m.update_time
+    </sql>
+
+    <!-- 根据ID查询商家：关联用户表获取用户名 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username AS username
+        FROM merchant m
+        LEFT JOIN sys_user u ON m.user_id = u.id
+        WHERE m.id = #{id}
+    </select>
+
+    <!-- 根据关联用户ID查询商家 -->
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username AS username
+        FROM merchant m
+        LEFT JOIN sys_user u ON m.user_id = u.id
+        WHERE m.user_id = #{userId}
+    </select>
+
+    <!-- 条件查询商家列表 -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username AS username
+        FROM merchant m
+        LEFT JOIN sys_user u ON m.user_id = u.id
+        <where>
+            <if test="storeName != null and storeName != ''">
+                AND m.store_name LIKE CONCAT('%', #{storeName}, '%')
+            </if>
+            <if test="status != null">
+                AND m.status = #{status}
+            </if>
+            <if test="userId != null">
+                AND m.user_id = #{userId}
+            </if>
+        </where>
+        ORDER BY m.create_time DESC
+    </select>
+
+    <!-- 新增商家 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO merchant (user_id, store_name, store_logo, store_image, description,
+                              address, phone, business_hours, status, rating, monthly_sales,
+                              min_price, delivery_fee, create_time, update_time)
+        VALUES (#{userId}, #{storeName}, #{storeLogo}, #{storeImage}, #{description},
+                #{address}, #{phone}, #{businessHours}, #{status}, #{rating}, #{monthlySales},
+                #{minPrice}, #{deliveryFee}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新商家信息 -->
+    <update id="update">
+        UPDATE merchant
+        <set>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="storeName != null and storeName != ''">store_name = #{storeName},</if>
+            <if test="storeLogo != null">store_logo = #{storeLogo},</if>
+            <if test="storeImage != null">store_image = #{storeImage},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="businessHours != null">business_hours = #{businessHours},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="rating != null">rating = #{rating},</if>
+            <if test="monthlySales != null">monthly_sales = #{monthlySales},</if>
+            <if test="minPrice != null">min_price = #{minPrice},</if>
+            <if test="deliveryFee != null">delivery_fee = #{deliveryFee},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除商家 -->
+    <delete id="deleteById">
+        DELETE FROM merchant WHERE id = #{id}
+    </delete>
+
+    <!-- 统计商家总数 -->
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM merchant
+    </select>
+
+    <!-- 查询销量排行前N名的商家：按月销量降序 -->
+    <select id="findTopSales" resultType="java.util.Map">
+        SELECT store_name, monthly_sales
+        FROM merchant
+        ORDER BY monthly_sales DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

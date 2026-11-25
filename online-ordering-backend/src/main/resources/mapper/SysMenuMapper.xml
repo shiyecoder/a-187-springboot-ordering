@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 系统菜单Mapper XML：定义sys_menu表的所有SQL操作 -->
+<mapper namespace="com.ordering.mapper.SysMenuMapper">
+
+    <!-- 菜单结果映射：将数据库下划线命名映射为Java驼峰命名 -->
+    <resultMap id="BaseResultMap" type="com.ordering.entity.SysMenu">
+        <id column="id" property="id"/>
+        <result column="menu_name" property="menuName"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="order_num" property="orderNum"/>
+        <result column="path" property="path"/>
+        <result column="component" property="component"/>
+        <result column="menu_type" property="menuType"/>
+        <result column="visible" property="visible"/>
+        <result column="icon" property="icon"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 查询所有菜单：按排序号升序排列，用于构建菜单树 -->
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT id, menu_name, parent_id, order_num, path, component,
+               menu_type, visible, icon, status, create_time, update_time
+        FROM sys_menu
+        ORDER BY order_num ASC
+    </select>
+
+    <!-- 根据ID查询菜单 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT id, menu_name, parent_id, order_num, path, component,
+               menu_type, visible, icon, status, create_time, update_time
+        FROM sys_menu
+        WHERE id = #{id}
+    </select>
+
+    <!-- 根据角色ID查询关联菜单：通过sys_role_menu中间表关联 -->
+    <select id="findByRoleId" resultMap="BaseResultMap">
+        SELECT m.id, m.menu_name, m.parent_id, m.order_num, m.path, m.component,
+               m.menu_type, m.visible, m.icon, m.status, m.create_time, m.update_time
+        FROM sys_menu m
+        INNER JOIN sys_role_menu rm ON m.id = rm.menu_id
+        WHERE rm.role_id = #{roleId}
+        ORDER BY m.order_num ASC
+    </select>
+
+    <!-- 新增菜单 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_menu (menu_name, parent_id, order_num, path, component,
+                              menu_type, visible, icon, status, create_time, update_time)
+        VALUES (#{menuName}, #{parentId}, #{orderNum}, #{path}, #{component},
+                #{menuType}, #{visible}, #{icon}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新菜单信息 -->
+    <update id="update">
+        UPDATE sys_menu
+        <set>
+            <if test="menuName != null and menuName != ''">menu_name = #{menuName},</if>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="path != null">path = #{path},</if>
+            <if test="component != null">component = #{component},</if>
+            <if test="menuType != null">menu_type = #{menuType},</if>
+            <if test="visible != null">visible = #{visible},</if>
+            <if test="icon != null">icon = #{icon},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除菜单 -->
+    <delete id="deleteById">
+        DELETE FROM sys_menu WHERE id = #{id}
+    </delete>
+
+</mapper>
